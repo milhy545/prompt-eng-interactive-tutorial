@@ -30,9 +30,10 @@ The repository contains **three different versions** of the same tutorial, each 
 - Dependencies: See `AmazonBedrock/requirements.txt`
 - Setup: Run `AmazonBedrock/boto3/00_Tutorial_How-To.ipynb` first
 
-### Supporting Directories
-- `AmazonBedrock/utils/`: Contains `hints.py` with hint strings for exercises
-- `AmazonBedrock/cloudformation/`: CloudFormation template for AWS deployment
+### Supporting Files
+- `AmazonBedrock/utils/hints.py` - Hint strings for exercises (Bedrock versions)
+- `Anthropic 1P/hints.py` - Hint strings for exercises (1P version)
+- `AmazonBedrock/cloudformation/` - CloudFormation template for AWS deployment
 
 ## Tutorial Structure
 
@@ -97,21 +98,52 @@ def get_completion(prompt: str)
 def get_completion(prompt, system='')
 ```
 
+## Working with Jupyter Notebooks
+
+This is a Jupyter notebook-based tutorial with no traditional build, test, or lint commands. Instead:
+
+**Running notebooks:**
+```bash
+# Start Jupyter in the appropriate directory
+cd "Anthropic 1P"
+jupyter notebook
+# or
+cd AmazonBedrock/anthropic
+jupyter notebook
+```
+
+**Key Jupyter commands:**
+- `Shift + Enter` - Execute current cell and move to next
+- Restart kernel if you need to reset stored variables or reload dependencies
+- Variables are shared across notebooks via IPython's `%store` magic
+
+**Critical first step:** Always run `00_Tutorial_How-To.ipynb` first in each directory to:
+- Install dependencies
+- Configure API keys (1P) or AWS region (Bedrock)
+- Store configuration variables with `%store` for use in other notebooks
+
 ## Key Architecture Notes
 
 ### Model Configuration
 - Default model: `claude-3-haiku-20240307` (1P) or `anthropic.claude-3-haiku-20240307-v1:0` (Bedrock)
-- Model name stored via IPython `%store` magic and shared across notebooks
 - Temperature set to 0.0 for reproducibility in educational context
+
+### IPython %store Magic (Critical Architecture Detail)
+- The `%store` magic command persists variables across notebook sessions
+- `00_Tutorial_How-To.ipynb` stores `API_KEY` and `MODEL_NAME` (1P) or `AWS_REGION` and `MODEL_NAME` (Bedrock)
+- All subsequent notebooks retrieve these with `%store -r` (often implicit)
+- This allows seamless progression through chapters without reconfiguration
+- **Important:** If you get "variable not found" errors, re-run `00_Tutorial_How-To.ipynb`
 
 ### Exercise Structure
 - Exercises use grading functions to check for specific keywords or patterns
-- Hints available in `AmazonBedrock/utils/hints.py` as strings (e.g., `exercise_1_1_hint`)
+- Hints available as Python strings (e.g., `exercise_1_1_hint`, `exercise_2_1_hint`)
+  - Bedrock: `AmazonBedrock/utils/hints.py`
+  - Anthropic 1P: `Anthropic 1P/hints.py`
 - Exercises use variable substitution patterns like `{TOPIC}`, `{QUESTION}`, `{EMAIL}`, etc.
 
 ### Bedrock-Specific Details
 - AWS region dynamically detected via `boto3.Session()`
-- Region and model name stored with `%store` for cross-notebook persistence
 - Two client options: `AnthropicBedrock` (from `anthropic` package) or native `boto3`
 
 ## Contributing
